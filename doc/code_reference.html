@@ -2019,6 +2019,43 @@ See _mark_plugin_jobs_as_unused and _delete_unused_jobs.</p>
 </dd></dl>
 
 <dl class="method">
+<dt id="cast.application.ObjectQuery.load_parameters">
+<tt class="descname">load_parameters</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.application.ObjectQuery.load_parameters" title="Permalink to this definition">¶</a></dt>
+<dd><p>Force loading of parameters of object.</p>
+<p>Only for some analyzers: C/C++, Java, .Net.</p>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 1.6.25.</span></p>
+</div>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><a class="reference internal" href="#cast.application.ObjectQuery" title="cast.application.ObjectQuery"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.ObjectQuery</span></tt></a></td>
+</tr>
+</tbody>
+</table>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.application.ObjectQuery.has_parent">
+<tt class="descname">has_parent</tt><big>(</big><em>object_query</em><big>)</big><a class="headerlink" href="#cast.application.ObjectQuery.has_parent" title="Permalink to this definition">¶</a></dt>
+<dd><p>Filter the objects with parents.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>object_query</strong> &#8211; <a class="reference internal" href="#cast.application.ObjectQuery" title="cast.application.ObjectQuery"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.ObjectQuery</span></tt></a> or iterable of <a class="reference internal" href="#cast.application.Object" title="cast.application.Object"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.Object</span></tt></a></td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><a class="reference internal" href="#cast.application.ObjectQuery" title="cast.application.ObjectQuery"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.ObjectQuery</span></tt></a></td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 1.6.25.</span></p>
+</div>
+</dd></dl>
+
+<dl class="method">
 <dt id="cast.application.ObjectQuery.is_internal">
 <tt class="descname">is_internal</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.application.ObjectQuery.is_internal" title="Permalink to this definition">¶</a></dt>
 <dd><p>Filter internal objects.</p>
@@ -2843,6 +2880,24 @@ a query that selects idkey</td>
 </dd></dl>
 
 <dl class="method">
+<dt id="cast.application.Object.get_parameters">
+<tt class="descname">get_parameters</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.application.Object.get_parameters" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the parameters of an object.
+The object must have been obtained by an ObjectQuery with load_parameters().</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Returns:</th><td class="field-body">list(<a class="reference internal" href="#cast.application.Parameter" title="cast.application.Parameter"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.Parameter</span></tt></a>)</td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 1.6.25.</span></p>
+</div>
+</dd></dl>
+
+<dl class="method">
 <dt id="cast.application.Object.save_property">
 <tt class="descname">save_property</tt><big>(</big><em>prop</em>, <em>value</em><big>)</big><a class="headerlink" href="#cast.application.Object.save_property" title="Permalink to this definition">¶</a></dt>
 <dd><p>Save a property on current object.</p>
@@ -3178,6 +3233,40 @@ understanding the violation</li>
 <dt id="cast.application.Object.find_most_specific_object">
 <tt class="descname">find_most_specific_object</tt><big>(</big><em>line</em>, <em>column</em><big>)</big><a class="headerlink" href="#cast.application.Object.find_most_specific_object" title="Permalink to this definition">¶</a></dt>
 <dd><p>Find the most specific sub object containing line, column.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="cast.application.Parameter">
+<em class="property">class </em><tt class="descclassname">cast.application.</tt><tt class="descname">Parameter</tt><big>(</big><em>o</em>, <em>ordnum</em>, <em>name</em>, <em>_type</em>, <em>kind</em>, <em>prop</em><big>)</big><a class="headerlink" href="#cast.application.Parameter" title="Permalink to this definition">¶</a></dt>
+<dd><p>Parameter of a function/method.
+Only for some analyzers: C/C++, Java, .Net.</p>
+<dl class="method">
+<dt id="cast.application.Parameter.get_object">
+<tt class="descname">get_object</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.application.Parameter.get_object" title="Permalink to this definition">¶</a></dt>
+<dd><p>Name of the object the parameter is on</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.application.Parameter.get_name">
+<tt class="descname">get_name</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.application.Parameter.get_name" title="Permalink to this definition">¶</a></dt>
+<dd><p>Name of the parameter</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.application.Parameter.get_type">
+<tt class="descname">get_type</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.application.Parameter.get_type" title="Permalink to this definition">¶</a></dt>
+<dd><p>Type of parameter as a string, e.g., int, void,  java.lang.String</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.application.Parameter.get_index">
+<tt class="descname">get_index</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.application.Parameter.get_index" title="Permalink to this definition">¶</a></dt>
+<dd><p>Index of parameter.
+-1 for return type
+1 for first parameter
+...</p>
 </dd></dl>
 
 </dd></dl>

@@ -164,6 +164,11 @@ Objects present in the knowledge base
 .. autoclass:: cast.application.Object
    :members: 
 
+
+.. autoclass:: cast.application.Parameter
+   :members: 
+
+
 File
 ++++
 
