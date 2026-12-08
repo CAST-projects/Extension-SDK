@@ -111,6 +111,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#statements-process-xml-parse">Statements PROCESS - XML PARSE</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#common-sub-nodes">Common sub nodes</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#expressions">Expressions</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#links">Links</a></li>
 </ul>
 </li>
 </ul>
@@ -291,7 +292,7 @@ It means that in a future version we can add intermediate nodes or nodes with ne
 <col class="field-name" />
 <col class="field-body" />
 <tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>program</strong> (<em>cast.analysers.mainframe.Program</em>) &#8211; the program</td>
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>program</strong> (<a class="reference internal" href="#cast.analysers.mainframe.Program" title="cast.analysers.mainframe.Program"><em>cast.analysers.mainframe.Program</em></a>) &#8211; the program</td>
 </tr>
 </tbody>
 </table>
@@ -305,7 +306,7 @@ It means that in a future version we can add intermediate nodes or nodes with ne
 <col class="field-name" />
 <col class="field-body" />
 <tbody valign="top">
-<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>program</strong> (<em>cast.analysers.mainframe.Program</em>) &#8211; the program</td>
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>program</strong> (<a class="reference internal" href="#cast.analysers.mainframe.Program" title="cast.analysers.mainframe.Program"><em>cast.analysers.mainframe.Program</em></a>) &#8211; the program</td>
 </tr>
 </tbody>
 </table>
@@ -1454,6 +1455,40 @@ BLOCK CONTAINS ZERO TO 10 CHARACTERS first child is integer_literal for ZERO, se
 <tt class="xref py py-class docutils literal"><span class="pre">cast.analyzers.mainframe.UnsavedData</span></tt></p>
 <div class="versionadded">
 <p><span class="versionmodified">New in version com.castsoftware.mainframe.1.2.1-funcrel.</span></p>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.analysers.mainframe.Extension.start_renames_through">
+<tt class="descname">start_renames_through</tt><big>(</big><em>node</em><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.Extension.start_renames_through" title="Permalink to this definition">¶</a></dt>
+<dd><p>Called at the beginning of a THROUGH ... in RENAMES clause</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>node</strong> (<a class="reference internal" href="#cast.analysers.mainframe.Node" title="cast.analysers.mainframe.Node"><em>cast.analysers.mainframe.Node</em></a>) &#8211; the node</td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified">New in version com.castsoftware.mainframe.1.6.4-funcrel.</span></p>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.analysers.mainframe.Extension.end_renames_through">
+<tt class="descname">end_renames_through</tt><big>(</big><em>node</em><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.Extension.end_renames_through" title="Permalink to this definition">¶</a></dt>
+<dd><p>Called at the end of a THROUGH ... in RENAMES clause</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>node</strong> (<a class="reference internal" href="#cast.analysers.mainframe.Node" title="cast.analysers.mainframe.Node"><em>cast.analysers.mainframe.Node</em></a>) &#8211; the node</td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified">New in version com.castsoftware.mainframe.1.6.4-funcrel.</span></p>
 </div>
 </dd></dl>
 
@@ -2919,6 +2954,38 @@ otherwise the code is expansed.</p>
 <p>exec.get_name() will give the content.
 :param cast.analysers.mainframe.ExecSQL exec: the node</p>
 <p>&#64;type exec:ExecSQL</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.analysers.mainframe.Extension.start_whenever">
+<tt class="descname">start_whenever</tt><big>(</big><em>whenever</em><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.Extension.start_whenever" title="Permalink to this definition">¶</a></dt>
+<dd><p>WHENEVER statement.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>whenever</strong> (<a class="reference internal" href="#cast.analysers.mainframe.Node" title="cast.analysers.mainframe.Node"><em>cast.analysers.mainframe.Node</em></a>) &#8211; the node</td>
+</tr>
+</tbody>
+</table>
+<p>&#64;type goto:Node
+.. versionadded:: com.castsoftware.mainframe.1.6.0-beta5</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.analysers.mainframe.Extension.end_whenever">
+<tt class="descname">end_whenever</tt><big>(</big><em>whenever</em><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.Extension.end_whenever" title="Permalink to this definition">¶</a></dt>
+<dd><p>WHENEVER statement.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>whenever</strong> (<a class="reference internal" href="#cast.analysers.mainframe.Node" title="cast.analysers.mainframe.Node"><em>cast.analysers.mainframe.Node</em></a>) &#8211; the node</td>
+</tr>
+</tbody>
+</table>
+<p>&#64;type goto:Node
+.. versionadded:: com.castsoftware.mainframe.1.6.0-beta5</p>
 </dd></dl>
 
 <dl class="method">
@@ -7745,6 +7812,69 @@ First child is A and second child is I.</p>
 </div>
 </dd></dl>
 
+<dl class="method">
+<dt id="cast.analysers.mainframe.Extension.start_is_numeric">
+<tt class="descname">start_is_numeric</tt><big>(</big><em>node</em><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.Extension.start_is_numeric" title="Permalink to this definition">¶</a></dt>
+<dd><p>IS NUMERIC ... clause.
+:param cast.analysers.mainframe.Node node: the node 
+&#64;type node:cast.analyzer.mainframe.Node
+.. versionadded:: com.castsoftware.mainframe.1.5.0-beta2</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.analysers.mainframe.Extension.end_is_numeric">
+<tt class="descname">end_is_numeric</tt><big>(</big><em>node</em><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.Extension.end_is_numeric" title="Permalink to this definition">¶</a></dt>
+<dd><p>IS NUMERIC ... clause.
+:param cast.analysers.mainframe.Node node: the node</p>
+<p>&#64;type node:cast.analyzer.mainframe.Node
+..versionadded:: com.castsoftware.mainframe.1.5.0-beta2</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.analysers.mainframe.Extension.start_is_not_numeric">
+<tt class="descname">start_is_not_numeric</tt><big>(</big><em>node</em><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.Extension.start_is_not_numeric" title="Permalink to this definition">¶</a></dt>
+<dd><p>IS NOT NUMERIC ... clause.
+:param cast.analysers.mainframe.Node node: the node 
+&#64;type node:cast.analyzer.mainframe.Node
+.. versionadded:: com.castsoftware.mainframe.1.5.0-beta2</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.analysers.mainframe.Extension.end_is_not_numeric">
+<tt class="descname">end_is_not_numeric</tt><big>(</big><em>node</em><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.Extension.end_is_not_numeric" title="Permalink to this definition">¶</a></dt>
+<dd><p>IS NOT NUMERIC ... clause.
+:param cast.analysers.mainframe.Node node: the node</p>
+<p>&#64;type node:cast.analyzer.mainframe.Node
+..versionadded:: com.castsoftware.mainframe.1.5.0-beta2</p>
+</dd></dl>
+
+</dd></dl>
+
+</div>
+<div class="section" id="links">
+<h4>Links<a class="headerlink" href="#links" title="Permalink to this headline">¶</a></h4>
+<dl class="class">
+<dt>
+<em class="property">class </em><tt class="descclassname">cast.analysers.mainframe.</tt><tt class="descname">Extension</tt></dt>
+<dd><p>Extension points for Mainframe analyzer.</p>
+<dl class="method">
+<dt id="cast.analysers.mainframe.Extension.add_link">
+<tt class="descname">add_link</tt><big>(</big><em>link</em><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.Extension.add_link" title="Permalink to this definition">¶</a></dt>
+<dd><p>Link event.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>Link</strong> (<a class="reference internal" href="#cast.analysers.mainframe.Link" title="cast.analysers.mainframe.Link"><em>cast.analysers.mainframe.Link</em></a>) &#8211; the node</td>
+</tr>
+</tbody>
+</table>
+<p>&#64;type Link:Link</p>
+<div class="versionadded">
+<p><span class="versionmodified">New in version com.castsoftware.mainframe.1.6.6-funcrel.</span></p>
+</div>
+</dd></dl>
+
 </dd></dl>
 
 </div>
@@ -7975,6 +8105,53 @@ Stops recursion on :
 
 </dd></dl>
 
+<dl class="class">
+<dt id="cast.analysers.mainframe.Program">
+<em class="property">class </em><tt class="descclassname">cast.analysers.mainframe.</tt><tt class="descname">Program</tt><a class="headerlink" href="#cast.analysers.mainframe.Program" title="Permalink to this definition">¶</a></dt>
+<dd><p>A COBOL program</p>
+<dl class="method">
+<dt id="cast.analysers.mainframe.Program.has_explicit_end">
+<tt class="descname">has_explicit_end</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.Program.has_explicit_end" title="Permalink to this definition">¶</a></dt>
+<dd><p>True when statement is closed by an explicit END XXX</p>
+<div class="versionadded">
+<p><span class="versionmodified">New in version com.castsoftware.mainframe.1.0.0-alpha2.</span></p>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="cast.analysers.mainframe.ExecSQL">
+<em class="property">class </em><tt class="descclassname">cast.analysers.mainframe.</tt><tt class="descname">ExecSQL</tt><a class="headerlink" href="#cast.analysers.mainframe.ExecSQL" title="Permalink to this definition">¶</a></dt>
+<dd><p>EXEC SQL statement.</p>
+<dl class="method">
+<dt id="cast.analysers.mainframe.ExecSQL.get_saved_query">
+<tt class="descname">get_saved_query</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.ExecSQL.get_saved_query" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the list of SQL Query objects created in this EXEC SQL statement, generally only one.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="class">
+<dt id="cast.analysers.mainframe.Link">
+<em class="property">class </em><tt class="descclassname">cast.analysers.mainframe.</tt><tt class="descname">Link</tt><a class="headerlink" href="#cast.analysers.mainframe.Link" title="Permalink to this definition">¶</a></dt>
+<dd><p>Link</p>
+<dl class="method">
+<dt id="cast.analysers.mainframe.Link.get_caller">
+<tt class="descname">get_caller</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.Link.get_caller" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the link caller object.</p>
+<p>..versionadded:: com.castsoftware.mainframe.1.6.6-funcrel</p>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.analysers.mainframe.Link.get_callee">
+<tt class="descname">get_callee</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.Link.get_callee" title="Permalink to this definition">¶</a></dt>
+<dd><p>Return the link callee object.</p>
+<p>..versionadded:: com.castsoftware.mainframe.1.6.6-funcrel</p>
+</dd></dl>
+
+</dd></dl>
+
 <div class="section" id="data">
 <h3>Data<a class="headerlink" href="#data" title="Permalink to this headline">¶</a></h3>
 <p>Data have a special API to access specific information such as PIC, OCCURS, ...</p>
@@ -8182,6 +8359,25 @@ For example</p>
 </div>
 <div class="versionadded">
 <p><span class="versionmodified">New in version com.castsoftware.mainframe.1.0.19-funcrel.</span></p>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.analysers.mainframe.SavedData.is_filler">
+<tt class="descname">is_filler</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.SavedData.is_filler" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns True if data is a FILLER, i.e., declared with FILLER or without name.
+The name of such a data is generated as &lt;n&gt;-&lt;file name&gt;-FILLER, so do not rely on the name.</p>
+<p>For example</p>
+<div class="highlight-python"><div class="highlight"><pre>01 FILLER PIC X VALUE &#39;/&#39;.
+--&gt; True
+01 PIC X VALUE &#39;/&#39;.
+--&gt; True
+01 2-PGM-FILLER PIC X(4).
+--&gt; False
+</pre></div>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified">New in version com.castsoftware.mainframe.1.7.4-funcrel.</span></p>
 </div>
 </dd></dl>
 
@@ -8425,6 +8621,25 @@ For example</p>
 </div>
 <div class="versionadded">
 <p><span class="versionmodified">New in version com.castsoftware.mainframe.1.0.19-funcrel.</span></p>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.analysers.mainframe.UnsavedData.is_filler">
+<tt class="descname">is_filler</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.analysers.mainframe.UnsavedData.is_filler" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns True if data is a FILLER, i.e., declared with FILLER or without name.
+The name of such a data is generated as &lt;n&gt;-&lt;file name&gt;-FILLER, so do not rely on the name.</p>
+<p>For example</p>
+<div class="highlight-python"><div class="highlight"><pre>01 FILLER PIC X VALUE &#39;/&#39;.
+--&gt; True
+01 PIC X VALUE &#39;/&#39;.
+--&gt; True
+01 2-PGM-FILLER PIC X(4).
+--&gt; False
+</pre></div>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified">New in version com.castsoftware.mainframe.1.7.4-funcrel.</span></p>
 </div>
 </dd></dl>
 

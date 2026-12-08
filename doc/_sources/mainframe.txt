@@ -265,6 +265,10 @@ Data division
 
     .. automethod:: cast.analysers.mainframe.Extension.end_renames
 
+    .. automethod:: cast.analysers.mainframe.Extension.start_renames_through
+
+    .. automethod:: cast.analysers.mainframe.Extension.end_renames_through
+
 
     .. automethod:: cast.analysers.mainframe.Extension.start_dynamic_length
 
@@ -486,6 +490,10 @@ Statements ACCEPT - FREE
     .. automethod:: cast.analysers.mainframe.Extension.start_exec_sql
 
     .. automethod:: cast.analysers.mainframe.Extension.end_exec_sql
+
+    .. automethod:: cast.analysers.mainframe.Extension.start_whenever
+
+    .. automethod:: cast.analysers.mainframe.Extension.end_whenever
 
 
     .. automethod:: cast.analysers.mainframe.Extension.start_exhibit
@@ -1195,6 +1203,24 @@ Expressions
     .. automethod:: cast.analysers.mainframe.Extension.end_function_call
 
 
+    .. automethod:: cast.analysers.mainframe.Extension.start_is_numeric
+
+    .. automethod:: cast.analysers.mainframe.Extension.end_is_numeric
+
+
+    .. automethod:: cast.analysers.mainframe.Extension.start_is_not_numeric
+
+    .. automethod:: cast.analysers.mainframe.Extension.end_is_not_numeric
+
+
+Links
+^^^^^
+
+.. autoclass:: cast.analysers.mainframe.Extension
+
+    .. automethod:: cast.analysers.mainframe.Extension.add_link
+
+
 Specific objects
 ================
 
@@ -1212,7 +1238,17 @@ For :
 
 
 .. autoclass:: cast.analysers.mainframe.UnsavedObject
-   :members: 
+   :members:
+
+
+.. autoclass:: cast.analysers.mainframe.Program
+   :members:
+
+.. autoclass:: cast.analysers.mainframe.ExecSQL
+   :members:
+
+.. autoclass:: cast.analysers.mainframe.Link
+   :members:
 
 
 Data
