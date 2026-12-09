@@ -710,18 +710,81 @@ Management schema contains the analysis definitions and options.
 	    :rtype: list of :class:`cast.application.central.CentralBase`
 	
 	.. method:: get_email_to_send_reports()
-	
+
 	    If configured, returns the email to send reports to.
 	    :rtype: str
 
+	.. method:: get_options(technology)
+
+	    The analysis options of a technology of the application: its analysis options then its production
+	    options. See `Analysis options`_.
+
+	    :param technology: 'cpp', 'j2ee', 'cobol', 'net', 'ua', ... or 'mainframe', 'jee', 'dotnet', ...
+	    :rtype: :class:`cast.application.managment.Options`
+
+	    .. versionadded:: 1.6.26
+
 .. autoclass:: cast.application.managment.Package
-   :members: 
+   :members:
 
 .. autoclass:: cast.application.managment.AnalysisUnit
-   :members: 
+   :members:
 
 .. autoclass:: cast.application.managment.Module
-   :members: 
+   :members:
+
+
+Analysis options
+----------------
+
+.. versionadded:: 1.6.26
+
+The analysis options of CAST-MS can be read at the three levels of its editors:
+
+- technology: :meth:`cast.application.managment.ManagmentBase.get_technology_options`
+- application: :meth:`cast.application.managment.Application.get_options`
+- analysis unit: :meth:`cast.application.managment.AnalysisUnit.get_options`
+
+An option holding no value at a level inherits it from the next one::
+
+    analysis unit -> DMT project -> application -> technology -> default
+
+The DMT project holds the values found by the DMT discovery (e.g. the IDE of a C++ project): an option set at
+application level does not apply to an analysis unit whose DMT project gives a value.
+
+Each option gives the value set at its level (None when inherited), the value used by the analysis and the level
+this value comes from::
+
+    for unit in application.get_analysis_units():
+        if unit.get_technology() == 'cpp':
+            option = unit.get_options()['devenvUsage']
+            print(option.value, option.effective_value, option.origin)   # None DevEnvXcode project
+
+Options are named by their symbol in the CAST-MS model ('stlUsage') or by the label of its editors
+('STL Support'), case insensitive.
+
+Only the options stored in a column of the CAST-MS tables are available: booleans, numbers, texts and
+enumerations; not the lists (dependencies, text replacements, sources, ...).
+
+.. autoclass:: cast.application.managment.Options
+   :members:
+
+.. autoclass:: cast.application.managment.Option
+   :members:
+
+Outside an analysis, in a script, the options can be changed with a CAIP installation: the values are checked,
+then set by CAST-MS itself (CAST-MS-CLI, one transaction for all the changes)::
+
+    from cast.application import CASTAIP
+
+    caip = CASTAIP(r'C:\Program Files\CAST\8.3')
+    caip.set_options(unit, {'stlUsage': 'StlUsageCastEmulation', 'devenvUsage': 'DevEnvDefault'})
+    caip.set_options(application, {'limitString': 1000}, technology='jee')
+    caip.set_options(unit, {'stlUsage': None})   # inherits again
+
+.. automethod:: cast.application.CASTAIP.set_options
+
+.. automethod:: cast.application.CASTAIP.set_options_batch
 
 
 Interactive scripting

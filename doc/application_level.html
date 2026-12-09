@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Running code after analyzers &mdash; CAST Extension SDK 1.6.17 documentation</title>
+  <title>Running code after analyzers &mdash; CAST Extension SDK 1.6.26 documentation</title>
   
 
   
@@ -30,7 +30,7 @@
   
 
   
-    <link rel="top" title="CAST Extension SDK 1.6.17 documentation" href="index.html"/>
+    <link rel="top" title="CAST Extension SDK 1.6.26 documentation" href="index.html"/>
         <link rel="next" title="Exchanging data between analysis level and application level" href="data_exchange.html"/>
         <link rel="prev" title="Running during analysis of an existing analyser" href="analyser_level.html"/> 
 
@@ -61,7 +61,7 @@
             
             
               <div class="version">
-                1.6.17
+                1.6.26
               </div>
             
           
@@ -134,6 +134,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#access-to-infrastructure-and-management">Access to infrastructure and management</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#management-schema">Management schema</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#analysis-options">Analysis options</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#interactive-scripting">Interactive scripting</a></li>
 </ul>
 </li>
@@ -889,7 +890,7 @@ By creating a result file you can also provide details about checks or actions.<
 <blockquote>
 <div><dl class="class">
 <dt id="cast.application.test.TestKnowledgeBase">
-<em class="property">class </em><tt class="descclassname">cast.application.test.</tt><tt class="descname">TestKnowledgeBase</tt><a class="headerlink" href="#cast.application.test.TestKnowledgeBase" title="Permalink to this definition">¶</a></dt>
+<em class="property">class </em><tt class="descclassname">cast.application.test.</tt><tt class="descname">TestKnowledgeBase</tt><big>(</big><em>metamodel_folders=None</em><big>)</big><a class="headerlink" href="#cast.application.test.TestKnowledgeBase" title="Permalink to this definition">¶</a></dt>
 <dd><p>A fake knowledge base meant for testing.</p>
 <p>An application is already created inside.</p>
 </dd></dl>
@@ -1132,6 +1133,10 @@ They can be directly used from inside the plugin by using :</p>
 <dt id="cast.application.managment.ManagmentBase.get_applications">
 <tt class="descname">get_applications</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.application.managment.ManagmentBase.get_applications" title="Permalink to this definition">¶</a></dt>
 <dd><p>Get the applications defined in the base.</p>
+<p>An application that has been managed but not yet synchronized to a
+KB (i.e. no analysis has run yet) is still returned, with kb_id set
+to None: the MB &lt;-&gt; KB synchronization only happens as part of the
+&#8220;Synchronize Services&#8221; step, before an analysis is run.</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
 <col class="field-body" />
@@ -1200,6 +1205,170 @@ They can be directly used from inside the plugin by using :</p>
 </table>
 <div class="versionadded">
 <p><span class="versionmodified">New in version 1.6.17.</span></p>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.application.managment.ManagmentBase.get_dmt_applications">
+<tt class="descname">get_dmt_applications</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.application.managment.ManagmentBase.get_dmt_applications" title="Permalink to this definition">¶</a></dt>
+<dd><p>List the names of the applications available in DMT inside the delivery folder.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body">list of str</td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 1.6.26.</span></p>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.application.managment.ManagmentBase.is_cms_lock_management_enabled">
+<tt class="descname">is_cms_lock_management_enabled</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.application.managment.ManagmentBase.is_cms_lock_management_enabled" title="Permalink to this definition">¶</a></dt>
+<dd><p>ADVANCED. True if the &#8216;Enable CMS Lock Management&#8217; site option is active on
+this management base.</p>
+<p>Mechanism: when active, CAST-MS.exe and CAST-MS-CLI.exe each try to take a
+PostgreSQL advisory lock (pg_try_advisory_lock, domain MNGT_LOCK) on connect,
+tied to their database session for as long as they stay connected &#8211; not a
+row or a flag, an actual server-side session-scoped lock, released
+automatically by PostgreSQL when the session ends (cleanly or not). A second
+CAST-MS.exe/CLI trying to connect to the same, still-locked management base
+is refused (error: &#8220;Current Management Base is already locked by &#8216;&lt;user&gt;&#8217; on
+&#8216;&lt;machine&gt;&#8217; using &#8216;&lt;exe&gt;&#8217;&#8221;).</p>
+<p>Table CMS_LOCKS is only a <em>display</em> cache (who/what/when) kept alongside the
+advisory lock, for that error message and for admins to inspect. It is not
+authoritative and can go stale: nothing proactively deletes its row when
+CAST-MS.exe/CLI disconnects &#8211; not even on a clean window close (observed in
+practice) &#8211; it is only cleaned up lazily, the next time a lock is attempted
+on the same domain and PostgreSQL confirms (via pg_locks) that the advisory
+lock is no longer held. Reading CMS_LOCKS directly is therefore NOT a
+reliable way to know if the lock is genuinely still held; see
+<tt class="xref py py-meth docutils literal"><span class="pre">get_cms_lock_status()</span></tt>, which checks PostgreSQL&#8217;s own pg_locks/
+pg_stat_activity instead.</p>
+<p>This protects against data corruption caused by parallel CAST-MS sessions on
+the same triplet (duplicated versions, etc; see e.g. Jira EXPECT-4689,
+EXPECT-6564, EXPECT-7047).</p>
+<p>This option is OFF by default. Known limitations:</p>
+<ul class="simple">
+<li>even when enabled, DMT does not honor this lock (Jira AIPCORE-679) &#8211; it
+only protects CAST-MS.exe/CLI against each other.</li>
+<li>if a session gets stuck holding the lock without the client actually being
+reachable anymore (crashed machine, dead network, no clean TCP teardown),
+PostgreSQL may not notice for a while, and pg_locks/pg_stat_activity will
+keep showing it as genuinely held. CAST ships a SQL-level admin function
+for that case, &lt;mngt_schema&gt;.cms_unlock_force(1): it forcibly disconnects
+(pg_terminate_backend) whoever holds the advisory lock if it is not the
+caller, then cleans up CMS_LOCKS. Deliberately not wrapped in this API,
+since it can kill a session that turns out to still be legitimately
+working &#8211; use it directly in SQL, and only once genuinely certain nobody
+is using this management base (e.g. no CAST-MS-CLI/java CASTMS process
+running anywhere).</li>
+</ul>
+<p>Only meaningful for PostgreSQL/CSS management bases, matching CAST-MS&#8217;s own
+behavior: always returns False for other database engines, or if the site
+option table does not exist yet (management base never opened by CAST-MS).</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body">bool</td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 1.6.26.</span></p>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.application.managment.ManagmentBase.set_cms_lock_management">
+<tt class="descname">set_cms_lock_management</tt><big>(</big><em>enabled</em><big>)</big><a class="headerlink" href="#cast.application.managment.ManagmentBase.set_cms_lock_management" title="Permalink to this definition">¶</a></dt>
+<dd><p>ADVANCED. Enable or disable the &#8216;Enable CMS Lock Management&#8217; site option on
+this management base.</p>
+<p>See <tt class="xref py py-meth docutils literal"><span class="pre">is_cms_lock_management_enabled()</span></tt> for what this option does and its
+limitations.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>enabled</strong> (<em>bool</em>) &#8211; True to activate the lock, False to remove it</td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 1.6.26.</span></p>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.application.managment.ManagmentBase.get_cms_lock_status">
+<tt class="descname">get_cms_lock_status</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.application.managment.ManagmentBase.get_cms_lock_status" title="Permalink to this definition">¶</a></dt>
+<dd><p>ADVANCED. Return whether the CMS lock (MNGT_LOCK domain) is genuinely held
+right now, based on PostgreSQL&#8217;s own advisory lock system view (pg_locks) &#8211;
+not just the CMS_LOCKS table, which is only a display cache and can go stale
+(see <tt class="xref py py-meth docutils literal"><span class="pre">is_cms_lock_management_enabled()</span></tt> for why). pg_locks reflects live
+PostgreSQL sessions, so unlike CMS_LOCKS it cannot lie: no matching
+advisory lock means nobody genuinely holds it, period.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Returns:</th><td class="field-body">None if not genuinely locked, otherwise a dict with:<ul class="simple">
+<li>&#8216;postgres_worker_pid&#8217;: the process id of the PostgreSQL backend/worker
+process holding the lock, on the database server. This is NOT the
+process id of the CAST-MS.exe/CLI client process (which runs on
+whatever machine the user launched it from, possibly not this one) &#8211;
+it only identifies the server-side session, and is mainly useful to
+cross-reference pg_stat_activity, or as a kill target for
+pg_terminate_backend() in a true emergency.</li>
+<li>&#8216;application_name&#8217;, &#8216;client_addr&#8217;, &#8216;backend_start&#8217;, &#8216;state&#8217;, &#8216;query&#8217;:
+from pg_stat_activity for that worker process, when available. CAST-MS
+sets application_name itself (e.g. &#8220;CAST-MS.exe - DOMAINuser&#8221;),
+independently of the CMS_LOCKS display row below, so this is a second,
+separate confirmation of who holds the lock. &#8216;state&#8217;/&#8217;query&#8217; reflect
+what that connection is doing right now (e.g. &#8216;idle&#8217; if the user is
+just sitting in the UI).</li>
+<li>&#8216;computer&#8217;, &#8216;application&#8217;, &#8216;username&#8217;, &#8216;date&#8217;: from the CMS_LOCKS
+display row, when present (informational only, may be absent even
+though the lock is genuinely held).</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body">dict or None</td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 1.6.26.</span></p>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.application.managment.ManagmentBase.get_technology_options">
+<tt class="descname">get_technology_options</tt><big>(</big><em>technology</em><big>)</big><a class="headerlink" href="#cast.application.managment.ManagmentBase.get_technology_options" title="Permalink to this definition">¶</a></dt>
+<dd><p>The analysis options of a technology at technology level: the defaults of every application of the
+management base (CAST-MS &#8216;Technology&#8217; tab of the Platform).</p>
+<p>Options inherit their value from the next level when nothing is set:
+analysis unit -&gt; DMT project -&gt; application -&gt; technology -&gt; default.
+To change them see <a class="reference internal" href="#cast.application.CASTAIP.set_options" title="cast.application.CASTAIP.set_options"><tt class="xref py py-meth docutils literal"><span class="pre">cast.application.CASTAIP.set_options()</span></tt></a>.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>technology</strong> &#8211; &#8216;cpp&#8217;, &#8216;j2ee&#8217;, &#8216;cobol&#8217;, &#8216;net&#8217;, &#8216;ua&#8217;, ... (prefix of the CMS tables, as
+<tt class="xref py py-meth docutils literal"><span class="pre">AnalysisUnit.get_technology()</span></tt> gives it) or &#8216;mainframe&#8217;, &#8216;jee&#8217;, &#8216;dotnet&#8217;, ...</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><a class="reference internal" href="#cast.application.managment.Options" title="cast.application.managment.Options"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.managment.Options</span></tt></a></td>
+</tr>
+</tbody>
+</table>
+<p>Only the options stored in a column of the CMS tables are available (booleans, numbers, texts,
+enumerations), not the lists (dependencies, text replacements, sources, ...).</p>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 1.6.26.</span></p>
 </div>
 </dd></dl>
 
@@ -1320,6 +1489,26 @@ They can be directly used from inside the plugin by using :</p>
 :rtype: str</p>
 </dd></dl>
 
+<dl class="method">
+<dt id="cast.application.managment.Application.get_options">
+<tt class="descname">get_options</tt><big>(</big><em>technology</em><big>)</big><a class="headerlink" href="#cast.application.managment.Application.get_options" title="Permalink to this definition">¶</a></dt>
+<dd><p>The analysis options of a technology of the application: its analysis options then its production
+options. See <a class="reference internal" href="#analysis-options">Analysis options</a>.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>technology</strong> &#8211; &#8216;cpp&#8217;, &#8216;j2ee&#8217;, &#8216;cobol&#8217;, &#8216;net&#8217;, &#8216;ua&#8217;, ... or &#8216;mainframe&#8217;, &#8216;jee&#8217;, &#8216;dotnet&#8217;, ...</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Return type:</th><td class="field-body"><a class="reference internal" href="#cast.application.managment.Options" title="cast.application.managment.Options"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.managment.Options</span></tt></a></td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 1.6.26.</span></p>
+</div>
+</dd></dl>
+
 </dd></dl>
 
 </dd></dl>
@@ -1419,6 +1608,32 @@ For Universal Analyzer return a list of selected technologies (there may be seve
 </dd></dl>
 
 <dl class="method">
+<dt id="cast.application.managment.AnalysisUnit.get_options">
+<tt class="descname">get_options</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.application.managment.AnalysisUnit.get_options" title="Permalink to this definition">¶</a></dt>
+<dd><p>The analysis options of the analysis unit (CAST-MS analysis unit editor).</p>
+<p>An option not set on the analysis unit takes the value of its DMT project (found by the DMT discovery,
+e.g. devenvUsage for C++), then of the application, then of the technology:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">option</span> <span class="o">=</span> <span class="n">unit</span><span class="o">.</span><span class="n">get_options</span><span class="p">()[</span><span class="s">&#39;devenvUsage&#39;</span><span class="p">]</span>
+<span class="n">option</span><span class="o">.</span><span class="n">value</span>             <span class="c"># None: not set on the analysis unit</span>
+<span class="n">option</span><span class="o">.</span><span class="n">effective_value</span>   <span class="c"># &#39;DevEnvXcode&#39;</span>
+<span class="n">option</span><span class="o">.</span><span class="n">origin</span>            <span class="c"># &#39;project&#39;</span>
+</pre></div>
+</div>
+<p>To change them see <a class="reference internal" href="#cast.application.CASTAIP.set_options" title="cast.application.CASTAIP.set_options"><tt class="xref py py-meth docutils literal"><span class="pre">cast.application.CASTAIP.set_options()</span></tt></a>.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Return type:</th><td class="field-body"><a class="reference internal" href="#cast.application.managment.Options" title="cast.application.managment.Options"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.managment.Options</span></tt></a></td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 1.6.26.</span></p>
+</div>
+</dd></dl>
+
+<dl class="method">
 <dt id="cast.application.managment.AnalysisUnit.projects">
 <tt class="descname">projects</tt><big>(</big><em>kb</em><big>)</big><a class="headerlink" href="#cast.application.managment.AnalysisUnit.projects" title="Permalink to this definition">¶</a></dt>
 <dd><p>Given a KnowledgeBase, gives the associated projects</p>
@@ -1449,6 +1664,154 @@ For Universal Analyzer return a list of selected technologies (there may be seve
 <dt id="cast.application.managment.Module">
 <em class="property">class </em><tt class="descclassname">cast.application.managment.</tt><tt class="descname">Module</tt><big>(</big><em>mb</em>, <em>identifier</em>, <em>name</em>, <em>uuid</em>, <em>application</em><big>)</big><a class="headerlink" href="#cast.application.managment.Module" title="Permalink to this definition">¶</a></dt>
 <dd><p>The definition of a module</p>
+</dd></dl>
+
+</div>
+<div class="section" id="analysis-options">
+<h2>Analysis options<a class="headerlink" href="#analysis-options" title="Permalink to this headline">¶</a></h2>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 1.6.26.</span></p>
+</div>
+<p>The analysis options of CAST-MS can be read at the three levels of its editors:</p>
+<ul class="simple">
+<li>technology: <a class="reference internal" href="#cast.application.managment.ManagmentBase.get_technology_options" title="cast.application.managment.ManagmentBase.get_technology_options"><tt class="xref py py-meth docutils literal"><span class="pre">cast.application.managment.ManagmentBase.get_technology_options()</span></tt></a></li>
+<li>application: <a class="reference internal" href="#cast.application.managment.Application.get_options" title="cast.application.managment.Application.get_options"><tt class="xref py py-meth docutils literal"><span class="pre">cast.application.managment.Application.get_options()</span></tt></a></li>
+<li>analysis unit: <a class="reference internal" href="#cast.application.managment.AnalysisUnit.get_options" title="cast.application.managment.AnalysisUnit.get_options"><tt class="xref py py-meth docutils literal"><span class="pre">cast.application.managment.AnalysisUnit.get_options()</span></tt></a></li>
+</ul>
+<p>An option holding no value at a level inherits it from the next one:</p>
+<div class="highlight-python"><div class="highlight"><pre>analysis unit -&gt; DMT project -&gt; application -&gt; technology -&gt; default
+</pre></div>
+</div>
+<p>The DMT project holds the values found by the DMT discovery (e.g. the IDE of a C++ project): an option set at
+application level does not apply to an analysis unit whose DMT project gives a value.</p>
+<p>Each option gives the value set at its level (None when inherited), the value used by the analysis and the level
+this value comes from:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="k">for</span> <span class="n">unit</span> <span class="ow">in</span> <span class="n">application</span><span class="o">.</span><span class="n">get_analysis_units</span><span class="p">():</span>
+    <span class="k">if</span> <span class="n">unit</span><span class="o">.</span><span class="n">get_technology</span><span class="p">()</span> <span class="o">==</span> <span class="s">&#39;cpp&#39;</span><span class="p">:</span>
+        <span class="n">option</span> <span class="o">=</span> <span class="n">unit</span><span class="o">.</span><span class="n">get_options</span><span class="p">()[</span><span class="s">&#39;devenvUsage&#39;</span><span class="p">]</span>
+        <span class="k">print</span><span class="p">(</span><span class="n">option</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">option</span><span class="o">.</span><span class="n">effective_value</span><span class="p">,</span> <span class="n">option</span><span class="o">.</span><span class="n">origin</span><span class="p">)</span>   <span class="c"># None DevEnvXcode project</span>
+</pre></div>
+</div>
+<p>Options are named by their symbol in the CAST-MS model (&#8216;stlUsage&#8217;) or by the label of its editors
+(&#8216;STL Support&#8217;), case insensitive.</p>
+<p>Only the options stored in a column of the CAST-MS tables are available: booleans, numbers, texts and
+enumerations; not the lists (dependencies, text replacements, sources, ...).</p>
+<dl class="class">
+<dt id="cast.application.managment.Options">
+<em class="property">class </em><tt class="descclassname">cast.application.managment.</tt><tt class="descname">Options</tt><big>(</big><em>options</em><big>)</big><a class="headerlink" href="#cast.application.managment.Options" title="Permalink to this definition">¶</a></dt>
+<dd><p>The analysis options of an object (technology, application or analysis unit).</p>
+<p>Access an option by its symbol or its CAST-MS label, case insensitive:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">options</span><span class="p">[</span><span class="s">&#39;stlUsage&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">effective_value</span>
+<span class="n">options</span><span class="p">[</span><span class="s">&#39;STL Support&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">origin</span>
+</pre></div>
+</div>
+<p>Iterating gives the <tt class="xref py py-class docutils literal"><span class="pre">Option</span></tt> in the order of the model.</p>
+</dd></dl>
+
+<dl class="class">
+<dt id="cast.application.managment.Option">
+<em class="property">class </em><tt class="descclassname">cast.application.managment.</tt><tt class="descname">Option</tt><big>(</big><em>symbol</em>, <em>definition</em>, <em>level</em>, <em>value</em>, <em>effective_value</em>, <em>origin</em><big>)</big><a class="headerlink" href="#cast.application.managment.Option" title="Permalink to this definition">¶</a></dt>
+<dd><p>An analysis option of CAST-MS, at one level (technology, application or analysis unit).</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Variables:</th><td class="field-body"><ul class="first last simple">
+<li><strong>symbol</strong> &#8211; name of the option in the CAST-MS model, also its name in Groovy scripts, e.g. &#8216;stlUsage&#8217;</li>
+<li><strong>label</strong> &#8211; label shown in the CAST-MS editors, e.g. &#8216;STL Support&#8217;</li>
+<li><strong>type</strong> &#8211; &#8216;boolean&#8217;, &#8216;integer&#8217;, &#8216;float&#8217;, &#8216;string&#8217;, &#8216;date&#8217; or &#8216;enum&#8217;</li>
+<li><strong>allowed_values</strong> &#8211; for an enum, the values it accepts, e.g. [&#8216;StlUsageDefault&#8217;, &#8216;StlUsageCastEmulation&#8217;]</li>
+<li><strong>default</strong> &#8211; value given by the model when nothing is set, or None</li>
+<li><strong>value</strong> &#8211; value set at this level, None when the option inherits its value</li>
+<li><strong>effective_value</strong> &#8211; value used by the analysis: the value set at this level or the inherited one</li>
+<li><strong>origin</strong> &#8211; level that gives the effective value: &#8216;analysis unit&#8217;, &#8216;project&#8217; (found by the DMT discovery),
+&#8216;application&#8217;, &#8216;technology&#8217; or &#8216;default&#8217;; None when it cannot be computed (MDA formula)</li>
+<li><strong>level</strong> &#8211; level of this option: &#8216;analysis unit&#8217;, &#8216;application&#8217; or &#8216;technology&#8217;</li>
+<li><strong>inherits</strong> &#8211; True when the option inherits its value when nothing is set at this level</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<dl class="method">
+<dt id="cast.application.managment.Option.is_inherited">
+<tt class="descname">is_inherited</tt><big>(</big><big>)</big><a class="headerlink" href="#cast.application.managment.Option.is_inherited" title="Permalink to this definition">¶</a></dt>
+<dd><p>True when the effective value is not set at this level.</p>
+</dd></dl>
+
+</dd></dl>
+
+<p>Outside an analysis, in a script, the options can be changed with a CAIP installation: the values are checked,
+then set by CAST-MS itself (CAST-MS-CLI, one transaction for all the changes):</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="kn">from</span> <span class="nn">cast.application</span> <span class="kn">import</span> <span class="n">CASTAIP</span>
+
+<span class="n">caip</span> <span class="o">=</span> <span class="n">CASTAIP</span><span class="p">(</span><span class="s">r&#39;C:\Program Files\CAST\8.3&#39;</span><span class="p">)</span>
+<span class="n">caip</span><span class="o">.</span><span class="n">set_options</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="p">{</span><span class="s">&#39;stlUsage&#39;</span><span class="p">:</span> <span class="s">&#39;StlUsageCastEmulation&#39;</span><span class="p">,</span> <span class="s">&#39;devenvUsage&#39;</span><span class="p">:</span> <span class="s">&#39;DevEnvDefault&#39;</span><span class="p">})</span>
+<span class="n">caip</span><span class="o">.</span><span class="n">set_options</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="p">{</span><span class="s">&#39;limitString&#39;</span><span class="p">:</span> <span class="mi">1000</span><span class="p">},</span> <span class="n">technology</span><span class="o">=</span><span class="s">&#39;jee&#39;</span><span class="p">)</span>
+<span class="n">caip</span><span class="o">.</span><span class="n">set_options</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="p">{</span><span class="s">&#39;stlUsage&#39;</span><span class="p">:</span> <span class="bp">None</span><span class="p">})</span>   <span class="c"># inherits again</span>
+</pre></div>
+</div>
+<dl class="method">
+<dt id="cast.application.CASTAIP.set_options">
+<tt class="descclassname">CASTAIP.</tt><tt class="descname">set_options</tt><big>(</big><em>target</em>, <em>values</em>, <em>technology=None</em><big>)</big><a class="headerlink" href="#cast.application.CASTAIP.set_options" title="Permalink to this definition">¶</a></dt>
+<dd><p>Set analysis options in CAST-MS, as its editors do (CAST-MS-CLI ExecuteScript, one Groovy script).</p>
+<p>A value of None removes the value set at this level: the option inherits it again (analysis unit -&gt;
+DMT project -&gt; application -&gt; technology).</p>
+<p>CAST-MS ignores a value equal to the value the option currently inherits: nothing is set at this
+level and the option keeps following the inherited value if it changes later.</p>
+<p>Examples:</p>
+<div class="highlight-python"><div class="highlight"><pre><span class="n">caip</span><span class="o">.</span><span class="n">set_options</span><span class="p">(</span><span class="n">analysis_unit</span><span class="p">,</span> <span class="p">{</span><span class="s">&#39;stlUsage&#39;</span><span class="p">:</span> <span class="s">&#39;StlUsageCastEmulation&#39;</span><span class="p">,</span> <span class="s">&#39;devenvUsage&#39;</span><span class="p">:</span> <span class="s">&#39;DevEnvDefault&#39;</span><span class="p">})</span>
+<span class="n">caip</span><span class="o">.</span><span class="n">set_options</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="p">{</span><span class="s">&#39;limitString&#39;</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span> <span class="s">&#39;STL Support&#39;</span><span class="p">:</span> <span class="bp">None</span><span class="p">},</span> <span class="n">technology</span><span class="o">=</span><span class="s">&#39;cpp&#39;</span><span class="p">)</span>
+<span class="n">caip</span><span class="o">.</span><span class="n">set_options</span><span class="p">(</span><span class="n">mngt</span><span class="p">,</span> <span class="p">{</span><span class="s">&#39;maxInstances&#39;</span><span class="p">:</span> <span class="mi">300000</span><span class="p">},</span> <span class="n">technology</span><span class="o">=</span><span class="s">&#39;j2ee&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Options are named by their symbol or their CAST-MS label (case insensitive), enumeration values by
+their symbol (see <tt class="xref py py-attr docutils literal"><span class="pre">cast.application.managment.Option.allowed_values</span></tt>). Every value
+is checked before running CAST-MS. All the changes are done in one CAST-MS transaction: an error
+cancels them all.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first simple">
+<li><strong>target</strong> &#8211; <tt class="xref py py-class docutils literal"><span class="pre">AnalysisUnit</span></tt>, <tt class="xref py py-class docutils literal"><span class="pre">ManagmentApplication</span></tt> or <tt class="xref py py-class docutils literal"><span class="pre">ManagmentBase</span></tt>
+(technology level)</li>
+<li><strong>values</strong> &#8211; {option: value}</li>
+<li><strong>technology</strong> &#8211; technology of the options, for an application or a management base:
+&#8216;cpp&#8217;, &#8216;j2ee&#8217;, &#8216;cobol&#8217;, &#8216;net&#8217;, &#8216;ua&#8217;, ... or &#8216;mainframe&#8217;, &#8216;jee&#8217;, &#8216;dotnet&#8217;, ...</li>
+</ul>
+</td>
+</tr>
+<tr class="field-even field"><th class="field-name">Raises:</th><td class="field-body"><ul class="first last simple">
+<li><strong>KeyError</strong> &#8211; unknown option</li>
+<li><strong>TypeError, ValueError</strong> &#8211; wrong value, not editable option</li>
+<li><strong>RuntimeError</strong> &#8211; CAST-MS failure</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 1.6.26.</span></p>
+</div>
+</dd></dl>
+
+<dl class="method">
+<dt id="cast.application.CASTAIP.set_options_batch">
+<tt class="descclassname">CASTAIP.</tt><tt class="descname">set_options_batch</tt><big>(</big><em>changes</em><big>)</big><a class="headerlink" href="#cast.application.CASTAIP.set_options_batch" title="Permalink to this definition">¶</a></dt>
+<dd><p>Set analysis options of several objects of the same management base in one CAST-MS run (it takes
+tens of seconds): see <tt class="xref py py-meth docutils literal"><span class="pre">set_options()</span></tt>.</p>
+<table class="docutils field-list" frame="void" rules="none">
+<col class="field-name" />
+<col class="field-body" />
+<tbody valign="top">
+<tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><strong>changes</strong> &#8211; list of (target, values) or (target, values, technology)</td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified">New in version 1.6.26.</span></p>
+</div>
 </dd></dl>
 
 </div>
@@ -1673,7 +2036,7 @@ For Universal Analyzer return a list of selected technologies (there may be seve
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'./',
-            VERSION:'1.6.17',
+            VERSION:'1.6.26',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true
