@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Running code after analyzers &mdash; CAST Extension SDK 1.6.26 documentation</title>
+  <title>Running code after analyzers &mdash; CAST Extension SDK 1.6.27 documentation</title>
   
 
   
@@ -30,7 +30,7 @@
   
 
   
-    <link rel="top" title="CAST Extension SDK 1.6.26 documentation" href="index.html"/>
+    <link rel="top" title="CAST Extension SDK 1.6.27 documentation" href="index.html"/>
         <link rel="next" title="Exchanging data between analysis level and application level" href="data_exchange.html"/>
         <link rel="prev" title="Running during analysis of an existing analyser" href="analyser_level.html"/> 
 
@@ -61,7 +61,7 @@
             
             
               <div class="version">
-                1.6.26
+                1.6.27
               </div>
             
           
@@ -561,12 +561,18 @@ The type must also follow constraints</p>
 <tbody valign="top">
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
 <li><strong>prop</strong> &#8211; the property to save. Either a string for the fullname of the property or an integer for the property id.</li>
-<li><strong>value</strong> &#8211; property value. String or Integer</li>
+<li><strong>value</strong> &#8211; property value. String or Integer,
+or for a property of type reference or referenceList: a <a class="reference internal" href="code_reference.html#cast.application.Object" title="cast.application.Object"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.Object</span></tt></a>,
+a <a class="reference internal" href="#cast.application.CustomObject" title="cast.application.CustomObject"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.CustomObject</span></tt></a> already saved, a <a class="reference internal" href="code_reference.html#cast.application.EnlightenLink" title="cast.application.EnlightenLink"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.EnlightenLink</span></tt></a>,
+an id or a list of those</li>
 </ul>
 </td>
 </tr>
 </tbody>
 </table>
+<div class="versionchanged">
+<p><span class="versionmodified">Changed in version 1.6.27: </span>reference properties</p>
+</div>
 <p>Object require to be saved.</p>
 </dd></dl>
 
@@ -2036,7 +2042,7 @@ tens of seconds): see <tt class="xref py py-meth docutils literal"><span class="
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'./',
-            VERSION:'1.6.26',
+            VERSION:'1.6.27',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true

@@ -8,7 +8,7 @@
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>API Reference &mdash; CAST Extension SDK 1.6.26 documentation</title>
+  <title>API Reference &mdash; CAST Extension SDK 1.6.27 documentation</title>
   
 
   
@@ -30,7 +30,7 @@
   
 
   
-    <link rel="top" title="CAST Extension SDK 1.6.26 documentation" href="index.html"/>
+    <link rel="top" title="CAST Extension SDK 1.6.27 documentation" href="index.html"/>
         <link rel="next" title="Features and Bugs per CAIP versions" href="version_compatibility.html"/>
         <link rel="prev" title="Writing quality rules" href="writing_quality_rule.html"/> 
 
@@ -61,7 +61,7 @@
             
             
               <div class="version">
-                1.6.26
+                1.6.27
               </div>
             
           
@@ -2908,7 +2908,9 @@ The object must have been obtained by an ObjectQuery with load_parameters().</p>
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
 <li><strong>prop</strong> &#8211; the property to save. Either a string for the fullname of the property or an integer for the property id.</li>
 <li><strong>value</strong> &#8211; the value to set, either a integer, a string or a list of those
-integers should be 32 bits integer (i.e. ranging from [ -2^31+1, 2^31-1])</li>
+integers should be 32 bits integer (i.e. ranging from [ -2^31+1, 2^31-1])
+for a property of type reference or referenceList: a <a class="reference internal" href="#cast.application.Object" title="cast.application.Object"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.Object</span></tt></a>,
+a <a class="reference internal" href="#cast.application.EnlightenLink" title="cast.application.EnlightenLink"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.EnlightenLink</span></tt></a>, an id or a list of those</li>
 </ul>
 </td>
 </tr>
@@ -2918,6 +2920,9 @@ integers should be 32 bits integer (i.e. ranging from [ -2^31+1, 2^31-1])</li>
 :see <a class="reference internal" href="#cast.application.Application.declare_property_ownership" title="cast.application.Application.declare_property_ownership"><tt class="xref py py-meth docutils literal"><span class="pre">cast.application.Application.declare_property_ownership()</span></tt></a></p>
 <p>Saving several times the same property on the same object will trigger an exception.
 Both saving a given property on an object and saving a violation for that property will trigger an exception.</p>
+<div class="versionchanged">
+<p><span class="versionmodified">Changed in version 1.6.27: </span>reference properties</p>
+</div>
 </dd></dl>
 
 <dl class="method">
@@ -3616,7 +3621,10 @@ Very useful for link&#8217;s positions.</p>
 <tr class="field-odd field"><th class="field-name">Parameters:</th><td class="field-body"><ul class="first last simple">
 <li><strong>prop</strong> &#8211; the property to save. Either a string for the fullname of the property or an integer for the property id.</li>
 <li><strong>value</strong> &#8211; the value to set, either a integer, a string or a list of those
-integers should be 32 bits integer (i.e. ranging from [ -2^31+1, 2^31-1])</li>
+integers should be 32 bits integer (i.e. ranging from [ -2^31+1, 2^31-1])
+for a property of type reference or referenceList: a <a class="reference internal" href="#cast.application.Object" title="cast.application.Object"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.Object</span></tt></a>,
+a <a class="reference internal" href="#cast.application.EnlightenLink" title="cast.application.EnlightenLink"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.EnlightenLink</span></tt></a>, an id or a list of those.
+A link is referenced by its id (IdAcc), as for example transactionConditionLinks.</li>
 </ul>
 </td>
 </tr>
@@ -3624,6 +3632,9 @@ integers should be 32 bits integer (i.e. ranging from [ -2^31+1, 2^31-1])</li>
 </table>
 <p>The current plugin must have declared the property has his own.  
 :see <a class="reference internal" href="#cast.application.Application.declare_property_ownership" title="cast.application.Application.declare_property_ownership"><tt class="xref py py-meth docutils literal"><span class="pre">cast.application.Application.declare_property_ownership()</span></tt></a></p>
+<div class="versionchanged">
+<p><span class="versionmodified">Changed in version 1.6.27: </span>reference properties</p>
+</div>
 </dd></dl>
 
 <dl class="method">
@@ -3903,7 +3914,15 @@ i.e., links that are eligible to dynamic link manager.</p>
 <dt id="cast.application.create_link">
 <tt class="descclassname">cast.application.</tt><tt class="descname">create_link</tt><big>(</big><em>link_type</em>, <em>caller</em>, <em>callee</em>, <em>bookmark=None</em><big>)</big><a class="headerlink" href="#cast.application.create_link" title="Permalink to this definition">¶</a></dt>
 <dd><p>Creates a link between two objects.</p>
-<p>Only accessible in one specific event : end_application; will warn and skip.</p>
+<p>Only accessible in one specific event : end_application; will warn and skip.
+Within that event, links can be created in both passes:
+<a class="reference internal" href="application_level.html#cast.application.ApplicationLevelExtension.end_application_create_objects" title="cast.application.ApplicationLevelExtension.end_application_create_objects"><tt class="xref py py-meth docutils literal"><span class="pre">cast.application.ApplicationLevelExtension.end_application_create_objects()</span></tt></a> and
+<a class="reference internal" href="application_level.html#cast.application.ApplicationLevelExtension.end_application" title="cast.application.ApplicationLevelExtension.end_application"><tt class="xref py py-meth docutils literal"><span class="pre">cast.application.ApplicationLevelExtension.end_application()</span></tt></a>.</p>
+<p>A link created in end_application_create_objects is saved in the same session as the custom
+objects of that pass: it can link them, and they can reference it (and conversely) through
+reference properties. A <a class="reference internal" href="application_level.html#cast.application.CustomObject" title="cast.application.CustomObject"><tt class="xref py py-class docutils literal"><span class="pre">cast.application.CustomObject</span></tt></a> must not be reused in
+end_application: get it back from the knowledge base instead (for example with
+<a class="reference internal" href="#cast.application.Application.objects" title="cast.application.Application.objects"><tt class="xref py py-meth docutils literal"><span class="pre">cast.application.Application.objects()</span></tt></a>).</p>
 <table class="docutils field-list" frame="void" rules="none">
 <col class="field-name" />
 <col class="field-body" />
@@ -4017,7 +4036,7 @@ First matching pattern will be recognised, so adding overlapping patterns is not
     <script type="text/javascript">
         var DOCUMENTATION_OPTIONS = {
             URL_ROOT:'./',
-            VERSION:'1.6.26',
+            VERSION:'1.6.27',
             COLLAPSE_INDEX:false,
             FILE_SUFFIX:'.html',
             HAS_SOURCE:  true
